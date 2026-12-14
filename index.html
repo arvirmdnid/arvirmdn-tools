@@ -2,135 +2,110 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dramatic Photo Editor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<title>Dramatic — Photo Filter</title>
 <style>
-:root{color-scheme:dark;--bg:#101114;--panel:#191b20;--line:#2b2e36;--muted:#a5a9b4;--text:#f4f5f7;--accent:#d7e1ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{padding:22px 18px 14px;max-width:1100px;margin:auto}h1{font-size:clamp(24px,4vw,34px);margin:0 0 4px;letter-spacing:-.5px}header p{margin:0;color:var(--muted)}
-main{max-width:1100px;margin:auto;padding:10px 18px 36px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,.8fr);gap:16px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}
-.stage{min-height:360px;display:flex;align-items:center;justify-content:center;background:#0b0c0f;border:1px dashed #424651;border-radius:13px;overflow:hidden;position:relative}
-.stage img,.stage canvas{display:block;max-width:100%;max-height:70vh;object-fit:contain}
-.placeholder{text-align:center;color:var(--muted);padding:34px}.placeholder b{display:block;color:var(--text);font-size:17px;margin-bottom:5px}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
-button,.filebtn{border:1px solid var(--line);background:#252832;color:var(--text);padding:10px 14px;border-radius:11px;font:inherit;cursor:pointer}
-button.primary{background:#e5eaff;color:#111827;border-color:#e5eaff;font-weight:700}
-button:disabled{opacity:.4;cursor:not-allowed}button:hover,.filebtn:hover{filter:brightness(1.12)}
-input[type=file]{display:none}.control{margin:17px 0}.controlhead{display:flex;justify-content:space-between;gap:12px;margin-bottom:7px}.controlhead span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:#d7e1ff}
-.note{font-size:12px;color:var(--muted);margin-top:12px}
-.status{font-size:13px;color:var(--muted);min-height:20px;margin-top:8px}
-.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:#dce3ff;font-size:12px;margin-bottom:12px}
-@media(max-width:760px){main{grid-template-columns:1fr;padding:8px 12px 24px}header{padding:18px 12px 12px}.stage{min-height:280px}.stage img,.stage canvas{max-height:55vh}}
+:root{color-scheme:dark;--bg:#101114;--panel:#191b20;--line:#2b2e36;--muted:#a5a9b4;--text:#f5f6f8;--accent:#e7ebf7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#282b34 0,transparent 52%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:center}
+main{width:min(100%,720px);padding:34px 18px max(28px,env(safe-area-inset-bottom));}
+header{text-align:center;margin:8px 0 24px}h1{font-size:clamp(27px,6vw,36px);letter-spacing:-1px;margin:0 0 5px;font-weight:750}header p{margin:0;color:var(--muted);font-size:14px}
+.panel{background:rgba(25,27,32,.94);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 18px 55px #0005}
+.stage{min-height:310px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:15px;background:#0b0c0f;border:1px dashed #414550;position:relative}
+.stage img{display:block;max-width:100%;max-height:66vh;object-fit:contain}.placeholder{text-align:center;color:var(--muted);padding:32px 20px}.placeholder .symbol{font-size:42px;line-height:1;margin-bottom:14px}.placeholder b{display:block;color:var(--text);font-size:17px;margin-bottom:4px}
+input[type=file]{display:none}.actions{display:grid;gap:10px;margin-top:14px}.btn{width:100%;min-height:52px;border:0;border-radius:14px;padding:13px 18px;font:700 15px system-ui;cursor:pointer;transition:transform .12s,filter .12s}.btn:active{transform:scale(.985)}.primary{background:var(--accent);color:#111318}.secondary{background:#292c35;color:var(--text);border:1px solid #3b3f49}.btn:disabled{opacity:.5;cursor:wait}
+.status{text-align:center;color:var(--muted);font-size:13px;min-height:20px;margin:12px 0 0}.privacy{text-align:center;color:#858a96;font-size:12px;margin:14px 6px 2px}
+[hidden]{display:none!important}
+@media(max-width:520px){main{padding:22px 12px 28px}.panel{padding:10px;border-radius:18px}.stage{min-height:260px}.stage img{max-height:58vh}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Dramatic Photo Editor</h1>
-  <p>Efek Dramatis Natural ala iPhone — foto asli tetap dipertahankan.</p>
-</header>
 <main>
-  <section class="panel">
-    <div class="pill">Pemrosesan langsung di perangkat</div>
-    <div class="stage" id="stage">
-      <div class="placeholder" id="placeholder"><b>Masukkan foto kamu</b>Pilih foto dari galeri atau seret foto ke area ini.</div>
-      <canvas id="canvas" hidden></canvas>
-    </div>
-    <div class="actions">
-      <label class="filebtn" for="file">＋ Pilih foto</label>
-      <input id="file" type="file" accept="image/*">
-      <button id="compare" disabled>Lihat foto asli</button>
-      <button class="primary" id="download" disabled>Download hasil</button>
-    </div>
-    <div class="status" id="status">Belum ada foto yang dipilih.</div>
-    <p class="note">Privasi: foto diproses di browser perangkat kamu dan tidak diunggah ke server.</p>
-  </section>
-  <aside class="panel">
-    <h2 style="font-size:19px;margin:0 0 4px">Pengaturan efek</h2>
-    <p style="color:var(--muted);font-size:13px;margin:0 0 16px">Mulai dari preset natural, lalu sesuaikan kekuatannya.</p>
-    <div class="control">
-      <div class="controlhead"><label for="strength">Intensitas Dramatis</label><span id="strengthVal">65%</span></div>
-      <input id="strength" type="range" min="0" max="100" value="65">
-    </div>
-    <div class="control">
-      <div class="controlhead"><label for="contrast">Kontras</label><span id="contrastVal">+18</span></div>
-      <input id="contrast" type="range" min="0" max="40" value="18">
-    </div>
-    <div class="control">
-      <div class="controlhead"><label for="color">Warna</label><span id="colorVal">+12</span></div>
-      <input id="color" type="range" min="0" max="35" value="12">
-    </div>
-    <div class="control">
-      <div class="controlhead"><label for="shadow">Detail bayangan</label><span id="shadowVal">+12</span></div>
-      <input id="shadow" type="range" min="0" max="30" value="12">
-    </div>
-    <div class="control">
-      <div class="controlhead"><label for="warmth">Kehangatan</label><span id="warmthVal">+3</span></div>
-      <input id="warmth" type="range" min="-10" max="15" value="3">
-    </div>
-    <div class="actions">
-      <button id="reset">Atur ulang</button>
-    </div>
-    <p class="note">Efek menyesuaikan tingkat terang foto. Foto malam tetap dijaga gelap dan tidak diubah menjadi suasana siang.</p>
-  </aside>
+<header><h1>Dramatic</h1><p>Filter dramatis natural ala iPhone</p></header>
+<section class="panel">
+  <div class="stage" id="stage">
+    <div class="placeholder" id="placeholder"><div class="symbol">＋</div><b>Pilih satu foto</b>Foto asli tetap dipertahankan, hanya tampilannya yang diperkuat.</div>
+    <img id="preview" alt="Pratinjau foto" hidden>
+  </div>
+  <input id="file" type="file" accept="image/*">
+  <div class="actions">
+    <button class="btn primary" id="choose">Pilih foto</button>
+    <button class="btn primary" id="generate" hidden>Generate Dramatis</button>
+    <button class="btn secondary" id="download" hidden>Download hasil</button>
+    <button class="btn secondary" id="change" hidden>Ganti foto</button>
+  </div>
+  <p class="status" id="status" aria-live="polite">Belum ada foto yang dipilih.</p>
+</section>
+<p class="privacy">Foto diproses langsung di browser. Tidak dikirim atau disimpan ke server.</p>
+<canvas id="work" hidden></canvas>
 </main>
 <script>
-const fileInput=document.getElementById('file'),canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
-const placeholder=document.getElementById('placeholder'),statusEl=document.getElementById('status');
-const controls=['strength','contrast','color','shadow','warmth'].reduce((o,id)=>(o[id]=document.getElementById(id),o),{});
-let source=null,original=null,showingOriginal=false,renderTimer=null;
-const defaults={strength:65,contrast:18,color:12,shadow:12,warmth:3};
-function setStatus(t){statusEl.textContent=t}
-function loadFile(file){
- if(!file||!file.type.startsWith('image/')){setStatus('Pilih file gambar yang valid.');return}
- const url=URL.createObjectURL(file),img=new Image();
- img.onload=()=>{source=img;canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;ctx.drawImage(img,0,0);original=ctx.getImageData(0,0,canvas.width,canvas.height);placeholder.hidden=true;canvas.hidden=false;showingOriginal=false;document.getElementById('compare').disabled=false;document.getElementById('download').disabled=false;setStatus(`${img.naturalWidth} × ${img.naturalHeight} px — foto siap diedit.`);applyEffect();URL.revokeObjectURL(url)};
- img.onerror=()=>{setStatus('Foto tidak dapat dibuka. Coba file gambar lain.');URL.revokeObjectURL(url)};img.src=url;
+const fileInput=document.getElementById('file');
+const preview=document.getElementById('preview');
+const canvas=document.getElementById('work');
+const ctx=canvas.getContext('2d',{willReadFrequently:true});
+const chooseBtn=document.getElementById('choose');
+const generateBtn=document.getElementById('generate');
+const downloadBtn=document.getElementById('download');
+const changeBtn=document.getElementById('change');
+const placeholder=document.getElementById('placeholder');
+const statusEl=document.getElementById('status');
+let originalImage=null, outputUrl=null, generated=false;
+function status(message){statusEl.textContent=message}
+function clearOutput(){if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null}generated=false;downloadBtn.hidden=true;preview.removeAttribute('src')}
+function loadPhoto(file){
+ if(!file||!file.type.startsWith('image/')){status('Pilih file foto yang valid.');return}
+ clearOutput();const url=URL.createObjectURL(file);const img=new Image();
+ img.onload=()=>{originalImage=img;preview.src=url;preview.hidden=false;placeholder.hidden=true;chooseBtn.hidden=true;generateBtn.hidden=false;changeBtn.hidden=false;generateBtn.textContent='Generate Dramatis';status('Foto siap. Tekan Generate Dramatis.');};
+ img.onerror=()=>{URL.revokeObjectURL(url);status('Foto tidak bisa dibuka. Coba pilih foto lain.');};img.src=url;
 }
 function clamp(v){return Math.max(0,Math.min(255,v))}
-function applyEffect(){
- if(!original||showingOriginal)return;
- const strength=+controls.strength.value/100,contrast=+controls.contrast.value/100,color=+controls.color.value/100,shadow=+controls.shadow.value/100,warmth=+controls.warmth.value;
- const src=original.data,out=ctx.createImageData(original.width,original.height),dst=out.data;
- // Estimate scene brightness to avoid turning genuine night photos into daylight.
- let sample=0,count=0;for(let i=0;i<src.length;i+=Math.max(4,Math.floor(src.length/12000/4)*4)){sample+=(.2126*src[i]+.7152*src[i+1]+.0722*src[i+2]);count++}
- const avg=sample/Math.max(1,count),night=avg<82,lowLight=avg<112;
- const c=1+contrast*.72*strength, sat=1+color*.75*strength;
- const lift=(night?2.2:lowLight?4.5:7.5)*strength;
- const highlightRoll=night?0.10:0.16;
- for(let i=0;i<src.length;i+=4){
-   let r=src[i],g=src[i+1],b=src[i+2];
-   const lum=.2126*r+.7152*g+.0722*b;
-   const sh=(1-lum/255);
-   const hi=lum/255;
-   const localLift=lift*sh*sh*(night?.35:1);
-   r+=localLift+warmth*.55*strength;
-   g+=localLift+warmth*.08*strength;
-   b+=localLift-warmth*.48*strength;
-   // Gentle contrast around middle gray, with soft highlight compression.
-   r=128+(r-128)*c;g=128+(g-128)*c;b=128+(b-128)*c;
-   const l=.2126*r+.7152*g+.0722*b;
-   r=l+(r-l)*sat;g=l+(g-l)*sat;b=l+(b-l)*sat;
-   // Subtle highlight roll-off protects bright skies and phone screens.
-   const roll=Math.max(0,(l-205)/50)*highlightRoll*strength;
-   r-=roll*18;g-=roll*18;b-=roll*18;
-   // Small shadow recovery without flattening a night scene.
-   const recover=shadow*strength*sh* (night?.20:.55);
-   r+=recover;g+=recover;b+=recover;
-   dst[i]=clamp(r);dst[i+1]=clamp(g);dst[i+2]=clamp(b);dst[i+3]=src[i+3];
- }
- ctx.putImageData(out,0,0);
+function generate(){
+ if(!originalImage)return;
+ generateBtn.disabled=true;generateBtn.textContent='Memproses…';status('Sedang membuat efek dramatis natural…');
+ requestAnimationFrame(()=>{
+  try{
+   const w=originalImage.naturalWidth,h=originalImage.naturalHeight;
+   canvas.width=w;canvas.height=h;ctx.drawImage(originalImage,0,0,w,h);
+   const image=ctx.getImageData(0,0,w,h),src=image.data;
+   // Sample luminance to preserve the original time of day and exposure.
+   let total=0,n=0;const step=Math.max(4,Math.floor(src.length/18000/4)*4);
+   for(let i=0;i<src.length;i+=step){total+=.2126*src[i]+.7152*src[i+1]+.0722*src[i+2];n++}
+   const avg=total/Math.max(1,n),night=avg<82,dim=avg<112;
+   const contrast=night?1.105:1.14,saturation=night?1.09:1.13;
+   const lift=(night?1.5:dim?3.5:5.2),warm=night?0.6:1.0;
+   for(let i=0;i<src.length;i+=4){
+    let r=src[i],g=src[i+1],b=src[i+2];
+    const lum=.2126*r+.7152*g+.0722*b, shadow=1-lum/255;
+    const liftPx=lift*shadow*shadow;
+    r+=liftPx+warm;g+=liftPx+0.15;b+=liftPx-warm*.65;
+    r=128+(r-128)*contrast;g=128+(g-128)*contrast;b=128+(b-128)*contrast;
+    const l=.2126*r+.7152*g+.0722*b;
+    r=l+(r-l)*saturation;g=l+(g-l)*saturation;b=l+(b-l)*saturation;
+    // Smoothly tame highlights to retain skies, lamps and phone screens.
+    const roll=Math.max(0,(l-205)/50)*(night?.08:.13);
+    r-=roll*16;g-=roll*16;b-=roll*16;
+    // A very mild edge vignette adds depth without looking artificial.
+    const x=(i/4)%w,y=Math.floor((i/4)/w),nx=(x-w/2)/(w/2),ny=(y-h/2)/(h/2);
+    const radial=Math.min(1,(nx*nx+ny*ny)*.12);
+    const vignette=1-radial;
+    image.data[i]=clamp(r*vignette);image.data[i+1]=clamp(g*vignette);image.data[i+2]=clamp(b*vignette);image.data[i+3]=src[i+3];
+   }
+   ctx.putImageData(image,0,0);
+   canvas.toBlob(blob=>{
+    if(!blob){status('Gagal membuat hasil. Coba lagi.');generateBtn.disabled=false;generateBtn.textContent='Coba Generate Lagi';return}
+    if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=URL.createObjectURL(blob);preview.src=outputUrl;generated=true;
+    generateBtn.disabled=false;generateBtn.textContent='Generate Ulang';downloadBtn.hidden=false;status('Selesai. Efek dramatis natural sudah diterapkan.');
+   },'image/jpeg',.96);
+  }catch(err){generateBtn.disabled=false;generateBtn.textContent='Coba Generate Lagi';status('Terjadi kendala saat memproses foto.');}
+ });
 }
-function schedule(){for(const [id,el] of Object.entries(controls)){document.getElementById(id+'Val').textContent=id==='strength'?el.value+'%':(el.value>0?'+':'')+el.value}
- if(renderTimer)cancelAnimationFrame(renderTimer);renderTimer=requestAnimationFrame(applyEffect)}
-Object.values(controls).forEach(el=>el.addEventListener('input',schedule));
-document.getElementById('reset').addEventListener('click',()=>{for(const [k,v] of Object.entries(defaults))controls[k].value=v;schedule()});
-document.getElementById('compare').addEventListener('click',e=>{if(!original)return;showingOriginal=!showingOriginal;if(showingOriginal)ctx.putImageData(original,0,0);else applyEffect();e.target.textContent=showingOriginal?'Kembali ke hasil edit':'Lihat foto asli'});
-document.getElementById('download').addEventListener('click',()=>{if(!original)return;if(showingOriginal){showingOriginal=false;document.getElementById('compare').textContent='Lihat foto asli';applyEffect()}canvas.toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dramatic-natural.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'image/jpeg',.94)});
-fileInput.addEventListener('change',e=>loadFile(e.target.files[0]));
-const stage=document.getElementById('stage');stage.addEventListener('dragover',e=>{e.preventDefault();stage.style.borderColor='#d7e1ff'});stage.addEventListener('dragleave',()=>stage.style.borderColor='');stage.addEventListener('drop',e=>{e.preventDefault();stage.style.borderColor='';loadFile(e.dataTransfer.files[0])});
-schedule();
+chooseBtn.addEventListener('click',()=>fileInput.click());
+changeBtn.addEventListener('click',()=>fileInput.click());
+fileInput.addEventListener('change',e=>{if(e.target.files&&e.target.files[0])loadPhoto(e.target.files[0]);e.target.value=''});
+generateBtn.addEventListener('click',generate);
+downloadBtn.addEventListener('click',()=>{if(!outputUrl)return;const a=document.createElement('a');a.href=outputUrl;a.download='dramatic-natural.jpg';document.body.appendChild(a);a.click();a.remove()});
+const stage=document.getElementById('stage');stage.addEventListener('dragover',e=>{e.preventDefault();stage.style.borderColor='#e7ebf7'});stage.addEventListener('dragleave',()=>stage.style.borderColor='');stage.addEventListener('drop',e=>{e.preventDefault();stage.style.borderColor='';if(e.dataTransfer.files[0])loadPhoto(e.dataTransfer.files[0])});
 </script>
 </body>
 </html>
