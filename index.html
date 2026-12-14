@@ -133,7 +133,7 @@ nav button:focus-visible{outline:2px solid var(--text);outline-offset:-3px}
           <button class="chip" data-p="nikita" aria-pressed="false">GCam Nikita</button>
           <button class="chip" data-p="soft" aria-pressed="false">Soft Aesthetic</button>
         </div>
-        <label class="amt">Kekuatan <input type="range" id="amt" min="0" max="100" value="70"></label>
+        <label class="amt">Kekuatan <input type="range" id="amt" min="0" max="130" value="80"></label>
         <div class="stage" id="stage"><canvas id="cv"></canvas><span class="hint">Tahan foto untuk lihat aslinya</span></div>
         <div class="row"><button class="btn main" id="dl">Unduh HD</button><button class="btn" id="again">Foto lain</button></div>
       </div>
@@ -207,9 +207,9 @@ nav button:focus-visible{outline:2px solid var(--text);outline-offset:-3px}
 (function(){
   var $=function(i){return document.getElementById(i)};
   var P={
-    iphone:{clarity:.22,sharp:.55,shadow:.5,hi:.35,contrast:.3,sat:.2,warm:.04,vig:.12},
-    nikita:{clarity:.5,sharp:.8,shadow:.35,hi:.5,contrast:.6,sat:.42,warm:.03,vig:.22},
-    soft:{clarity:.1,sharp:.4,shadow:.6,hi:.3,contrast:.15,sat:.22,warm:.07,vig:.06,fade:.05}
+    iphone:{clarity:.5,tex:.35,sharp:.8,shadow:.8,hi:.5,contrast:.5,sat:.4,warm:.06,gold:.3,sky:.4,grn:.3,vig:.2},
+    nikita:{clarity:.95,tex:.7,sharp:1.1,shadow:1,hi:.7,contrast:.85,sat:.7,warm:.05,gold:.7,sky:.8,grn:.6,vig:.38},
+    soft:{clarity:.3,tex:.2,sharp:.55,shadow:.9,hi:.45,contrast:.3,sat:.4,warm:.1,gold:.4,sky:.3,grn:.2,vig:.12,fade:.05}
   };
   var cur="iphone",img,prev,outC,fname="foto",pending;
   var cv=$("cv"),cx=cv.getContext("2d");
@@ -217,18 +217,23 @@ nav button:focus-visible{outline:2px solid var(--text);outline-offset:-3px}
   function blurD(c,f){var s=mk(c,Math.max(1,c.width/f|0),Math.max(1,c.height/f|0));return mk(s,c.width,c.height).getContext("2d").getImageData(0,0,c.width,c.height).data}
   function render(src,p,k){
     var w=src.width,h=src.height,im=src.getContext("2d").getImageData(0,0,w,h),d=im.data;
-    var big=blurD(src,Math.max(6,w/90|0)),fine=blurD(src,Math.max(2,Math.round(w/600)));
-    var cl=p.clarity*k,sh=p.sharp*k,sl=p.shadow*k,hi=p.hi*k,co=p.contrast*k,sa=p.sat*k,wm=p.warm*k,vg=p.vig*k,fd=p.fade||0;
+    var big=blurD(src,Math.max(6,w/90|0)),mid=blurD(src,Math.max(3,Math.round(w/200))),fine=blurD(src,Math.max(2,Math.round(w/600)));
+    var cl=p.clarity*k,sh=p.sharp*k,sl=p.shadow*k,hi=p.hi*k,co=p.contrast*k,sa=p.sat*k,wm=p.warm*k,vg=p.vig*k,fd=p.fade||0,tx=p.tex*k,gd=p.gold*k,sk=p.sky*k,gr=p.grn*k;
     for(var y=0;y<h;y++){var dy=y/h-.5;for(var x=0;x<w;x++){
       var i=(y*w+x)*4,dx=x/w-.5,c=[0,0,0];
-      for(var n=0;n<3;n++){var v=d[i+n];c[n]=(v+(v-big[i+n])*cl+(v-fine[i+n])*sh)/255}
+      for(var n=0;n<3;n++){var v=d[i+n];c[n]=(v+(v-big[i+n])*cl+(v-mid[i+n])*tx+(v-fine[i+n])*sh)/255}
       var L=.2126*c[0]+.7152*c[1]+.0722*c[2];L=L<0?0:L>1?1:L;
       var q=1-L,add=sl*1.1*L*q*q,sub=0;
       if(L>.65){var t=(L-.65)/.35;sub=hi*.25*t*t}
       var mx=0,mn=1;
       for(n=0;n<3;n++){var u=c[n]+add-sub;u=u<0?0:u>1?1:u;u=u+(u*u*(3-2*u)-u)*co;c[n]=u;if(u>mx)mx=u;if(u<mn)mn=u}
       var L2=.2126*c[0]+.7152*c[1]+.0722*c[2],f=1+sa*(.4+.6*(1-(mx-mn))),vm=1-vg*(dx*dx+dy*dy)*2;
-      c[0]=(L2+(c[0]-L2)*f)*(1+wm*.5);c[1]=L2+(c[1]-L2)*f;c[2]=(L2+(c[2]-L2)*f)*(1-wm*.5);
+      var r=L2+(c[0]-L2)*f,g=L2+(c[1]-L2)*f,b=L2+(c[2]-L2)*f;
+      var bn=Math.min(1,Math.max(0,(b-r)*3)),gn=Math.min(1,Math.max(0,(g-Math.max(r,b))*4));
+      r=r*(1+wm*.5+gd*.12*L2)*(1-sk*.28*bn)*(1-gr*.18*gn);
+      g=g*(1-sk*.12*bn);
+      b=b*(1-wm*.5-gd*.18*L2)*(1+sk*.06*bn)*(1-gr*.1*gn);
+      c[0]=r;c[1]=g;c[2]=b;
       for(n=0;n<3;n++){var o=(fd+c[n]*(1-fd))*vm*255;d[i+n]=o<0?0:o>255?255:o}
     }}
     var out=document.createElement("canvas");out.width=w;out.height=h;out.getContext("2d").putImageData(im,0,0);return out;
