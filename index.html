@@ -62,32 +62,63 @@ function loadPhoto(file){
 function clamp(v){return Math.max(0,Math.min(255,v))}
 function generate(){
  if(!originalImage)return;
- generateBtn.disabled=true;generateBtn.textContent='Memproses…';status('Sedang membuat efek dramatis natural…');
+ generateBtn.disabled=true;generateBtn.textContent='Memproses…';status('Menerapkan Dramatic iPhone…');
  requestAnimationFrame(()=>{
   try{
    const w=originalImage.naturalWidth,h=originalImage.naturalHeight;
-   canvas.width=w;canvas.height=h;ctx.drawImage(originalImage,0,0,w,h);
+   canvas.width=w;canvas.height=h;
+   ctx.filter='none';ctx.drawImage(originalImage,0,0,w,h);
    const image=ctx.getImageData(0,0,w,h),src=image.data;
-   // Sample luminance to preserve the original time of day and exposure.
-   let total=0,n=0;const step=Math.max(4,Math.floor(src.length/18000/4)*4);
+   // Determine the scene's overall exposure so daylight stays daylight
+   // and genuine night scenes retain their night-time atmosphere.
+   let total=0,n=0;const step=Math.max(4,Math.floor(src.length/24000/4)*4);
    for(let i=0;i<src.length;i+=step){total+=.2126*src[i]+.7152*src[i+1]+.0722*src[i+2];n++}
-   const avg=total/Math.max(1,n),night=avg<82,dim=avg<112;
-   const contrast=night?1.105:1.14,saturation=night?1.09:1.13;
-   const lift=(night?1.5:dim?3.5:5.2),warm=night?0.6:1.0;
+   const avg=total/Math.max(1,n),night=avg<78,lowLight=avg<112;
+   // Stronger iPhone-like Dramatic preset: deeper blacks, crisp midtones,
+   // richer natural color, restrained highlights and a subtle cool shadow tone.
+   const contrast=night?1.34:1.30;
+   const saturation=night?1.22:1.19;
+   const vibrance=night?1.18:1.16;
+   const exposure=night?2.0:-1.5;
+   const shadowLift=night?13:8;
+   const highlightProtect=night?0.25:0.34;
+   // A blurred reference gives a restrained clarity/local-contrast effect.
+   const blur=document.createElement('canvas');blur.width=w;blur.height=h;
+   const bctx=blur.getContext('2d',{willReadFrequently:true});
+   bctx.filter=`blur(${Math.max(1,Math.min(3,w/700))}px)`;
+   bctx.drawImage(originalImage,0,0,w,h);bctx.filter='none';
+   const soft=bctx.getImageData(0,0,w,h).data;
    for(let i=0;i<src.length;i+=4){
-    let r=src[i],g=src[i+1],b=src[i+2];
-    const lum=.2126*r+.7152*g+.0722*b, shadow=1-lum/255;
-    const liftPx=lift*shadow*shadow;
-    r+=liftPx+warm;g+=liftPx+0.15;b+=liftPx-warm*.65;
+    const r0=src[i],g0=src[i+1],b0=src[i+2];
+    let r=r0,g=g0,b=b0;
+    const lum=.2126*r+.7152*g+.0722*b;
+    const shadow=1-lum/255, highlight=Math.max(0,(lum-155)/100);
+    // Gentle shadow recovery; protect bright sky, lamps and screens.
+    const lift=shadowLift*shadow*shadow;
+    r+=lift+exposure;g+=lift+exposure*.65;b+=lift+exposure*.35;
     r=128+(r-128)*contrast;g=128+(g-128)*contrast;b=128+(b-128)*contrast;
     const l=.2126*r+.7152*g+.0722*b;
-    r=l+(r-l)*saturation;g=l+(g-l)*saturation;b=l+(b-l)*saturation;
-    // Smoothly tame highlights to retain skies, lamps and phone screens.
-    const roll=Math.max(0,(l-205)/50)*(night?.08:.13);
-    r-=roll*16;g-=roll*16;b-=roll*16;
-    // A very mild edge vignette adds depth without looking artificial.
-    const x=(i/4)%w,y=Math.floor((i/4)/w),nx=(x-w/2)/(w/2),ny=(y-h/2)/(h/2);
-    const radial=Math.min(1,(nx*nx+ny*ny)*.12);
+    // Vibrance boosts muted colors more than already-saturated colors.
+    const maxC=Math.max(r,g,b),minC=Math.min(r,g,b);
+    const vib=1+(vibrance-1)*(1-(maxC-minC)/255);
+    const sat=saturation;
+    r=l+(r-l)*sat*vib;g=l+(g-l)*sat*vib;b=l+(b-l)*sat*vib;
+    // Cool shadows, warm highlights, subtle enough to remain photographic.
+    const shadowWeight=Math.max(0,1-lum/170);
+    const warmWeight=Math.max(0,(lum-125)/130);
+    r+=warmWeight*2.2-shadowWeight*1.2;
+    g+=warmWeight*.35;
+    b+=shadowWeight*2.0-warmWeight*1.6;
+    // Local contrast / clarity without changing scene geometry.
+    const detail=.42;
+    r+=(r0-soft[i])*detail;g+=(g0-soft[i+1])*detail;b+=(b0-soft[i+2])*detail;
+    // Smooth highlight roll-off avoids clipping pale skies and light sources.
+    const current=.2126*r+.7152*g+.0722*b;
+    const roll=Math.max(0,(current-190)/65)*highlightProtect;
+    r-=roll*18;g-=roll*18;b-=roll*18;
+    const x=(i/4)%w,y=Math.floor((i/4)/w);
+    const nx=(x-w/2)/(w/2),ny=(y-h/2)/(h/2);
+    const radial=Math.min(1,(nx*nx+ny*ny)*.19);
     const vignette=1-radial;
     image.data[i]=clamp(r*vignette);image.data[i+1]=clamp(g*vignette);image.data[i+2]=clamp(b*vignette);image.data[i+3]=src[i+3];
    }
@@ -95,9 +126,9 @@ function generate(){
    canvas.toBlob(blob=>{
     if(!blob){status('Gagal membuat hasil. Coba lagi.');generateBtn.disabled=false;generateBtn.textContent='Coba Generate Lagi';return}
     if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=URL.createObjectURL(blob);preview.src=outputUrl;generated=true;
-    generateBtn.disabled=false;generateBtn.textContent='Generate Ulang';downloadBtn.hidden=false;status('Selesai. Efek dramatis natural sudah diterapkan.');
-   },'image/jpeg',.96);
-  }catch(err){generateBtn.disabled=false;generateBtn.textContent='Coba Generate Lagi';status('Terjadi kendala saat memproses foto.');}
+    generateBtn.disabled=false;generateBtn.textContent='Generate Ulang';downloadBtn.hidden=false;status('Selesai. Dramatic iPhone sudah diterapkan.');
+   },'image/jpeg',.97);
+  }catch(err){console.error(err);generateBtn.disabled=false;generateBtn.textContent='Coba Generate Lagi';status('Terjadi kendala saat memproses foto.');}
  });
 }
 chooseBtn.addEventListener('click',()=>fileInput.click());
