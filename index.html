@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>arvirmdn tools</title>
+<meta name="claude:search" content="Website arvirmdn tools bergaya liquid glass seperti iOS 26. Ada halaman Home dan Tools, dengan menu kaca melayang di bawah tengah. Tekan dan tahan menu untuk memunculkan lensa pembesar yang bisa digeser antar menu. Latar warna-warni cair dengan panel kaca bening. Halaman Tools berisi alat Foto Aesthetic untuk mempertajam foto dengan warna dan bayangan ala kamera iPhone.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+:root{
+  --sky1:#ff9ec4; --sky2:#ffc98a; --sky3:#8fb8ff; --sky4:#b69bff; --base:#f3ecff;
+  --text:#1a1636; --muted:rgba(26,22,54,.65);
+  --tint:rgba(255,255,255,.16); --tint2:rgba(255,255,255,.04);
+  --rim:rgba(255,255,255,.9); --shadow:rgba(60,30,120,.22);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --sky1:#c2307a; --sky2:#e0642f; --sky3:#2a55d6; --sky4:#6b2fd1; --base:#0a0620;
+    --text:#f6f3ff; --muted:rgba(246,243,255,.7);
+    --tint:rgba(255,255,255,.1); --tint2:rgba(255,255,255,.02);
+    --rim:rgba(255,255,255,.55); --shadow:rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  --sky1:#c2307a; --sky2:#e0642f; --sky3:#2a55d6; --sky4:#6b2fd1; --base:#0a0620;
+  --text:#f6f3ff; --muted:rgba(246,243,255,.7);
+  --tint:rgba(255,255,255,.1); --tint2:rgba(255,255,255,.02);
+  --rim:rgba(255,255,255,.55); --shadow:rgba(0,0,0,.45);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--base);color:var(--text);font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* latar: warna cair + bentuk besar supaya kaca punya sesuatu untuk dibiaskan */
+.world{position:fixed;inset:0;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;animation:float 18s ease-in-out infinite alternate}
+.o1{width:62vmin;height:62vmin;left:-12vmin;top:-8vmin;background:radial-gradient(circle at 30% 30%,var(--sky1),transparent 70%)}
+.o2{width:70vmin;height:70vmin;right:-18vmin;top:12vh;background:radial-gradient(circle at 60% 40%,var(--sky3),transparent 70%);animation-delay:-6s}
+.o3{width:58vmin;height:58vmin;left:20vw;bottom:-18vmin;background:radial-gradient(circle at 50% 50%,var(--sky2),transparent 70%);animation-delay:-11s}
+.o4{width:44vmin;height:44vmin;right:8vw;bottom:6vh;background:radial-gradient(circle at 50% 50%,var(--sky4),transparent 70%);animation-delay:-3s}
+.ring{position:absolute;width:30vmin;height:30vmin;border-radius:50%;left:14vw;top:46vh;border:2.2vmin solid rgba(255,255,255,.55);animation:float 14s ease-in-out infinite alternate-reverse}
+.pill{position:absolute;width:46vmin;height:15vmin;border-radius:99px;right:6vw;top:6vh;background:linear-gradient(90deg,var(--sky2),var(--sky1));opacity:.85;transform:rotate(-18deg)}
+@keyframes float{to{transform:translate(5vmin,-4vmin) scale(1.08)}}
+
+/* kaca */
+.glass{position:relative;border-radius:32px;
+  background:linear-gradient(135deg,var(--tint),var(--tint2));
+  -webkit-backdrop-filter:blur(14px) saturate(190%) brightness(1.05);
+  backdrop-filter:blur(14px) saturate(190%) brightness(1.05);
+  box-shadow:inset 1.5px 1.5px 1px -0.5px var(--rim), inset -1.5px -1.5px 1px -0.5px var(--rim), inset 0 0 24px rgba(255,255,255,.1), 0 18px 44px var(--shadow);
+}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 70%,rgba(255,255,255,.18) 100%);mix-blend-mode:soft-light}
+
+main{position:relative;z-index:1;min-height:100vh;padding:24px 22px 150px;display:flex;flex-direction:column;align-items:center}
+.view{display:none;width:100%;max-width:720px}
+.view.active{display:block;animation:in .5s cubic-bezier(.2,.9,.3,1) both}
+@keyframes in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.top{align-self:flex-start;margin:0 0 4px;padding:10px 18px;border-radius:99px;font-weight:600;font-size:.9rem}
+.hero{margin-top:14vh;padding:56px 32px;text-align:center}
+.hero h1{margin:0 0 14px;font-size:clamp(2.4rem,9vw,4.2rem);font-weight:800;letter-spacing:-.04em;line-height:1}
+.hero p{margin:0 auto;max-width:40ch;color:var(--muted);font-size:1.05rem;line-height:1.6}
+.page-title{margin:14vh 0 18px;font-size:clamp(2rem,6vw,2.8rem);font-weight:800;letter-spacing:-.03em}
+.empty{padding:44px 28px;text-align:center;color:var(--muted);line-height:1.6}
+
+/* menu bawah dengan lensa */
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:10;
+  display:flex;height:68px;padding:6px;touch-action:none;user-select:none;-webkit-user-select:none}
+.bar{position:absolute;inset:0;border-radius:99px}
+.bar::after{border-radius:99px}
+.lens{position:absolute;left:6px;top:6px;height:56px;border-radius:99px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,.08));
+  -webkit-backdrop-filter:blur(1px) saturate(200%) brightness(1.12);
+  backdrop-filter:blur(1px) saturate(200%) brightness(1.12);
+  backdrop-filter:url(#lens) blur(1px) saturate(200%) brightness(1.12);
+  box-shadow:inset 2px 2px 1px -1px var(--rim), inset -2px -2px 1px -1px var(--rim), 0 6px 18px var(--shadow);
+  transition:transform .55s cubic-bezier(.34,1.56,.64,1),background .3s,box-shadow .3s;will-change:transform}
+nav.hold .lens{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.02));
+  box-shadow:inset 2.5px 2.5px 2px -1px var(--rim), inset -2.5px -2.5px 2px -1px var(--rim), inset 0 0 30px rgba(255,255,255,.25), 0 16px 40px var(--shadow)}
+nav.drag .lens{transition:background .3s,box-shadow .3s}
+nav button{position:relative;z-index:2;width:128px;height:56px;border:0;background:transparent;color:var(--text);font:inherit;font-weight:600;font-size:.95rem;border-radius:99px;cursor:pointer;opacity:.7;transition:opacity .25s}
+nav button[aria-current="page"],nav.hold button{opacity:1}
+nav button .in{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;transition:transform .45s cubic-bezier(.34,1.56,.64,1);will-change:transform}
+nav.drag button .in{transition:none}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button:focus-visible{outline:2px solid var(--text);outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.orb,.ring,.view.active{animation:none}.lens,nav button .in{transition:none}}
+@media (max-width:420px){nav button{width:112px}}
+[hidden]{display:none!important}
+.tool{padding:26px;display:grid;gap:18px}
+.tool h3{margin:0;font-size:1.3rem;letter-spacing:-.02em}
+.tool p{margin:0;color:var(--muted);line-height:1.55}
+.drop{display:grid;place-items:center;text-align:center;min-height:160px;padding:20px;border-radius:24px;border:2px dashed var(--rim);cursor:pointer;font-weight:600;transition:background .25s,transform .25s}
+.drop:hover,.drop.over{background:rgba(255,255,255,.18);transform:scale(1.01)}
+.drop:focus-within{outline:2px solid var(--text);outline-offset:3px}
+.chips,.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip,.btn{font:inherit;font-weight:600;font-size:.9rem;color:var(--text);padding:10px 18px;border-radius:99px;border:0;cursor:pointer;background:rgba(255,255,255,.16);box-shadow:inset 1px 1px 1px -.5px var(--rim),inset -1px -1px 1px -.5px var(--rim)}
+.chip[aria-pressed="true"],.btn.main{background:rgba(255,255,255,.42)}
+.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.amt{display:flex;align-items:center;gap:12px;font-weight:600;font-size:.9rem}
+.amt input{flex:1;accent-color:currentColor}
+.stage{position:relative;border-radius:22px;overflow:hidden;line-height:0;touch-action:pan-y;box-shadow:0 10px 30px var(--shadow)}
+.stage canvas{width:100%;height:auto;display:block}
+.hint{position:absolute;left:12px;bottom:12px;line-height:1.2;font-size:.78rem;font-weight:600;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.4);color:#fff;pointer-events:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lens" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="4" result="n"/><feGaussianBlur in="n" stdDeviation="1.5" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+
+<div class="world" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div><div class="ring"></div><div class="pill"></div></div>
+
+<main>
+  <div class="top glass">arvirmdn tools</div>
+  <section id="home" class="view active">
+    <div class="hero glass">
+      <h1>arvirmdn tools</h1>
+      <p>Kumpulan alat kecil yang berguna, dalam satu tempat.</p>
+    </div>
+  </section>
+  <section id="tools" class="view">
+    <h2 class="page-title">Tools</h2>
+    <div class="tool glass">
+      <h3>Foto Aesthetic</h3>
+      <p>Taruh foto, lalu hasilnya dibuat lebih tajam dengan warna dan bayangan ala kamera iPhone.</p>
+      <label class="drop" id="drop"><input type="file" id="file" accept="image/*" hidden>Pilih foto atau taruh di sini</label>
+      <div id="work" hidden style="display:grid;gap:18px">
+        <div class="chips" id="chips">
+          <button class="chip" data-p="iphone" aria-pressed="true">iPhone Natural</button>
+          <button class="chip" data-p="nikita" aria-pressed="false">GCam Nikita</button>
+          <button class="chip" data-p="soft" aria-pressed="false">Soft Aesthetic</button>
+        </div>
+        <label class="amt">Kekuatan <input type="range" id="amt" min="0" max="100" value="70"></label>
+        <div class="stage" id="stage"><canvas id="cv"></canvas><span class="hint">Tahan foto untuk lihat aslinya</span></div>
+        <div class="row"><button class="btn main" id="dl">Unduh HD</button><button class="btn" id="again">Foto lain</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav id="nav" aria-label="Menu utama">
+  <div class="bar glass"></div>
+  <div class="lens" id="lens"></div>
+  <button data-view="home" aria-current="page"><span class="in"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</span></button>
+  <button data-view="tools"><span class="in"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.4 2.4-2.3-.7-.7-2.3z"/></svg>Tools</span></button>
+</nav>
+
+<script>
+(function(){
+  var nav=document.getElementById("nav"),lens=document.getElementById("lens");
+  var btns=[].slice.call(nav.querySelectorAll("button"));
+  var current="home",holding=false,PAD=6;
+
+  function show(id){
+    if(id!=="home"&&id!=="tools")id="home";
+    current=id;
+    document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("active",v.id===id)});
+    btns.forEach(function(b){b.dataset.view===id?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
+  }
+  function bw(){return btns[0].offsetWidth}
+  function setLens(x,hold){
+    lens.style.width=bw()+"px";
+    lens.style.transform="translate3d("+x+"px,0,0) scale("+(hold?1.32+","+1.28:"1,1")+")";
+  }
+  function restX(){var i=btns.findIndex(function(b){return b.dataset.view===current});return i*bw()}
+  function magnify(x,hold){
+    var c=x+bw()/2;
+    btns.forEach(function(b,i){
+      var d=Math.abs(c-(i*bw()+bw()/2)),k=hold?Math.max(0,1-d/(bw()*0.95)):0;
+      b.firstChild.style.transform="scale("+(1+0.38*k)+")";
+    });
+  }
+  function nearest(x){return Math.max(0,Math.min(btns.length-1,Math.round((x-bw()/2)/bw())))}
+  function localX(e){var r=nav.getBoundingClientRect();return e.clientX-r.left-PAD}
+
+  nav.addEventListener("pointerdown",function(e){
+    holding=true;nav.setPointerCapture(e.pointerId);
+    nav.classList.add("hold","drag");
+    var x=Math.max(0,Math.min(bw()*(btns.length-1),localX(e)-bw()/2));
+    setLens(x,true);magnify(x,true);
+    if(navigator.vibrate){try{navigator.vibrate(8)}catch(_){}}
+  });
+  nav.addEventListener("pointermove",function(e){
+    if(!holding)return;
+    var x=Math.max(0,Math.min(bw()*(btns.length-1),localX(e)-bw()/2));
+    setLens(x,true);magnify(x,true);
+  });
+  function end(e){
+    if(!holding)return;holding=false;
+    var i=nearest(localX(e));
+    nav.classList.remove("hold","drag");
+    show(btns[i].dataset.view);location.hash=btns[i].dataset.view;
+    setLens(restX(),false);magnify(0,false);
+  }
+  nav.addEventListener("pointerup",end);
+  nav.addEventListener("pointercancel",function(){holding=false;nav.classList.remove("hold","drag");setLens(restX(),false);magnify(0,false)});
+  btns.forEach(function(b){b.addEventListener("click",function(e){if(e.detail===0){show(b.dataset.view);setLens(restX(),false)}})});
+  window.addEventListener("hashchange",function(){show(location.hash.slice(1));setLens(restX(),false)});
+  window.addEventListener("resize",function(){setLens(restX(),false)});
+  show(location.hash.slice(1));setLens(restX(),false);
+})();
+</script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var P={
+    iphone:{clarity:.22,sharp:.55,shadow:.5,hi:.35,contrast:.3,sat:.2,warm:.04,vig:.12},
+    nikita:{clarity:.5,sharp:.8,shadow:.35,hi:.5,contrast:.6,sat:.42,warm:.03,vig:.22},
+    soft:{clarity:.1,sharp:.4,shadow:.6,hi:.3,contrast:.15,sat:.22,warm:.07,vig:.06,fade:.05}
+  };
+  var cur="iphone",img,prev,outC,fname="foto",pending;
+  var cv=$("cv"),cx=cv.getContext("2d");
+  function mk(src,w,h){var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="high";x.drawImage(src,0,0,w,h);return c}
+  function blurD(c,f){var s=mk(c,Math.max(1,c.width/f|0),Math.max(1,c.height/f|0));return mk(s,c.width,c.height).getContext("2d").getImageData(0,0,c.width,c.height).data}
+  function render(src,p,k){
+    var w=src.width,h=src.height,im=src.getContext("2d").getImageData(0,0,w,h),d=im.data;
+    var big=blurD(src,Math.max(6,w/90|0)),fine=blurD(src,Math.max(2,Math.round(w/600)));
+    var cl=p.clarity*k,sh=p.sharp*k,sl=p.shadow*k,hi=p.hi*k,co=p.contrast*k,sa=p.sat*k,wm=p.warm*k,vg=p.vig*k,fd=p.fade||0;
+    for(var y=0;y<h;y++){var dy=y/h-.5;for(var x=0;x<w;x++){
+      var i=(y*w+x)*4,dx=x/w-.5,c=[0,0,0];
+      for(var n=0;n<3;n++){var v=d[i+n];c[n]=(v+(v-big[i+n])*cl+(v-fine[i+n])*sh)/255}
+      var L=.2126*c[0]+.7152*c[1]+.0722*c[2];L=L<0?0:L>1?1:L;
+      var q=1-L,add=sl*1.1*L*q*q,sub=0;
+      if(L>.65){var t=(L-.65)/.35;sub=hi*.25*t*t}
+      var mx=0,mn=1;
+      for(n=0;n<3;n++){var u=c[n]+add-sub;u=u<0?0:u>1?1:u;u=u+(u*u*(3-2*u)-u)*co;c[n]=u;if(u>mx)mx=u;if(u<mn)mn=u}
+      var L2=.2126*c[0]+.7152*c[1]+.0722*c[2],f=1+sa*(.4+.6*(1-(mx-mn))),vm=1-vg*(dx*dx+dy*dy)*2;
+      c[0]=(L2+(c[0]-L2)*f)*(1+wm*.5);c[1]=L2+(c[1]-L2)*f;c[2]=(L2+(c[2]-L2)*f)*(1-wm*.5);
+      for(n=0;n<3;n++){var o=(fd+c[n]*(1-fd))*vm*255;d[i+n]=o<0?0:o>255?255:o}
+    }}
+    var out=document.createElement("canvas");out.width=w;out.height=h;out.getContext("2d").putImageData(im,0,0);return out;
+  }
+  function k(){return $("amt").value/70}
+  function draw(){outC=render(prev,P[cur],k());cv.width=outC.width;cv.height=outC.height;cx.drawImage(outC,0,0)}
+  function sched(){cancelAnimationFrame(pending);pending=requestAnimationFrame(draw)}
+  function load(f){
+    if(!f||!/^image\//.test(f.type))return;
+    var fr=new FileReader();
+    fr.onload=function(){var im=new Image();im.onload=function(){
+      img=im;var s=Math.min(1,1100/Math.max(im.width,im.height));
+      prev=mk(im,Math.round(im.width*s),Math.round(im.height*s));
+      fname=f.name.replace(/\.[^.]+$/,"");
+      $("drop").hidden=true;$("work").hidden=false;draw();
+    };im.src=fr.result};
+    fr.readAsDataURL(f);
+  }
+  $("file").addEventListener("change",function(e){load(e.target.files[0])});
+  var dz=$("drop");
+  dz.addEventListener("dragover",function(e){e.preventDefault();dz.classList.add("over")});
+  dz.addEventListener("dragleave",function(){dz.classList.remove("over")});
+  dz.addEventListener("drop",function(e){e.preventDefault();dz.classList.remove("over");load(e.dataTransfer.files[0])});
+  $("chips").addEventListener("click",function(e){
+    var b=e.target.closest(".chip");if(!b)return;cur=b.dataset.p;
+    [].forEach.call(document.querySelectorAll(".chip"),function(c){c.setAttribute("aria-pressed",c===b)});sched();
+  });
+  $("amt").addEventListener("input",sched);
+  var st=$("stage");
+  st.addEventListener("pointerdown",function(){if(prev)cx.drawImage(prev,0,0)});
+  function back(){if(outC)cx.drawImage(outC,0,0)}
+  st.addEventListener("pointerup",back);st.addEventListener("pointerleave",back);st.addEventListener("pointercancel",back);
+  $("again").addEventListener("click",function(){$("work").hidden=true;$("drop").hidden=false;$("file").value=""});
+  $("dl").addEventListener("click",function(){
+    var b=$("dl");b.textContent="Memproses...";
+    setTimeout(function(){
+      var L=Math.max(img.width,img.height),s=L>=3200?1:Math.min(2,3200/L);s=Math.min(s,4096/L);
+      var o=render(mk(img,Math.round(img.width*s),Math.round(img.height*s)),P[cur],k());
+      o.toBlob(function(bl){
+        var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=fname+"-aesthetic.jpg";
+        document.body.appendChild(a);a.click();a.remove();b.textContent="Unduh HD";
+      },"image/jpeg",.95);
+    },30);
+  });
+})();
+</script>
+</body>
+</html>
